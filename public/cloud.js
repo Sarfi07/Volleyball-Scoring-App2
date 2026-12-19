@@ -3,22 +3,63 @@
 window.io = function () {
   const handlers = {};
 
-  const sock = {
-    connected: false,
+  
+const sock = {
+  connected: false,
 
-    on(e, f) {
-      (handlers[e] ??= []).push(f);
-    },
+  on(e, f) {
+    (handlers[e] ??= []).push(f);
+    return this;
+  },
 
-    emit(e, v, ack) {
-      queue = queue
-        .then(() => send(e, v, ack))
-        .catch((err) => {
-          alert(err.message);
-          if (typeof ack === "function") ack(false);
+  emit(e, v, ack) {
+    queue = queue
+      .then(() => send(e, v, ack))
+      .catch((err) => {
+        alert(err.message);
+
+        if (typeof ack === "function") {
+          ack(false);
+        }
+      });
+
+    return this;
+  },
+
+  timeout(ms) {
+    return {
+      emit(e, v, ack) {
+        let completed = false;
+
+        const finish = (err, response) => {
+          if (completed) return;
+
+          completed = true;
+          clearTimeout(timer);
+
+          if (typeof ack === "function") {
+            ack(err, response);
+          }
+        };
+
+        const timer = setTimeout(() => {
+          finish(new Error("Operation timed out"));
+        }, ms);
+
+        sock.emit(e, v, (success) => {
+          if (success === false) {
+            finish(new Error("Operation failed"));
+          } else {
+            finish(null, success);
+          }
         });
-    },
-  };
+
+        return sock;
+      },
+    };
+  },
+};
+
 
   let db;
   let id;
