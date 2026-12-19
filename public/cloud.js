@@ -16,10 +16,10 @@ const sock = {
     queue = queue
       .then(() => send(e, v, ack))
       .catch((err) => {
-        alert(err.message);
+        if (typeof ack !== "function") { if(window.feedback) feedback.notice(err.message,"error"); else console.error(err); }
 
         if (typeof ack === "function") {
-          ack(false);
+          ack(false, err.message);
         }
       });
 
@@ -46,9 +46,9 @@ const sock = {
           finish(new Error("Operation timed out"));
         }, ms);
 
-        sock.emit(e, v, (success) => {
+        sock.emit(e, v, (success, message) => {
           if (success === false) {
-            finish(new Error("Operation failed"));
+            finish(new Error(message || "Operation failed"));
           } else {
             finish(null, success);
           }
@@ -259,23 +259,12 @@ const sock = {
         ["login", "signInWithPassword"],
         ["signup", "signUp"],
       ]) {
-        $(button).onclick = async () => {
-          const { error } = await db.auth[method]({
-            email: $("email").value,
-            password: $("password").value,
-          });
-
-          if (error) {
-            alert(error.message);
-          } else if (method === "signUp") {
-            alert(
-              "Check account status / confirmation email"
-            );
-          }
-        };
+        $(button).onclick = () => feedback.run($(button), method === "signUp" ? "Registering…" : "Signing in…", async () => {
+          const {error}=await db.auth[method]({email:$("email").value,password:$("password").value});
+          if(error)throw error;
+        }, method === "signUp" ? "Registration submitted. Check your confirmation email if required." : "Signed in successfully.");
       }
-
-      $("logout").onclick = () => db.auth.signOut();
+      $("logout").onclick = () => feedback.run($("logout"),"Signing out…",async()=>{const {error}=await db.auth.signOut();if(error)throw error;},"Signed out.");
 
       // Automatically collapse the cloud account panel
       // when the user signs in.
@@ -324,28 +313,8 @@ const sock = {
       });
 
       // Create a new match.
-      $("create").onclick = async () => {
-        try {
-          const r = await request("create");
-          location.href = "/?match=" + r.id;
-        } catch (e) {
-          alert(e.message);
-        }
-      };
-
-      // Assign match-specific permissions.
-      $("invite").onclick = async () => {
-        try {
-          await request("invite", {
-            user: prompt("Registered user UUID"),
-            role: prompt("scorer, graphics or viewer"),
-          });
-
-          alert("Role assigned");
-        } catch (e) {
-          alert(e.message);
-        }
-      };
+      $("create").onclick = () => feedback.run($("create"),"Creating match…",async()=>{const r=await request("create");location.href="/?match="+encodeURIComponent(r.id);});
+      $("invite").onclick = () => {const user=prompt("Registered user UUID");if(!user)return;const role=prompt("scorer, graphics or viewer");if(!role)return;feedback.run($("invite"),"Assigning role…",()=>request("invite",{user,role}),"Role assigned.");};
 
       // Configure the match-specific overlay.
       if (id) {
@@ -361,7 +330,7 @@ const sock = {
       }
     }
 
-    if (!id) return;
+    if (!id) { const el=document.getElementById("connection"); if(el)el.textContent="Create or select a match"; return; }
 
     await refresh();
 
