@@ -1,0 +1,6 @@
+const defaults={name:'VOLLEYBALL CHAMPIONSHIP',a:'TEAM A',b:'TEAM B',ca:'#193c77',cb:'#8e303a',best:5,sponsor:'',la:'',lb:'',regular:25,deciding:15,margin:2,timeoutLimit:2,timeoutSeconds:30,theme:'classic',x:24,y:24,scale:100,venue:'',matchLabel:'',brand:'',sponsors:[],rotation:10,ad:'',adText:''};
+const initial=(config={})=>({config:{...defaults,...config},points:[0,0],sets:[0,0],past:[],server:null,pending:false,done:false,timeouts:[0,0],timeout:null,graphic:'score',adOn:false});
+function point(s,i){if(s.done||s.pending||s.timeout||![0,1].includes(i))return s;let n=structuredClone(s);n.points[i]++;n.server=i;let target=n.past.length===n.config.best-1?n.config.deciding:n.config.regular;if(n.points[i]>=target&&n.points[i]-n.points[1-i]>=n.config.margin){n.sets[i]++;n.past.push([...n.points]);n.done=n.sets[i]>n.config.best/2;n.pending=!n.done;}return n;}
+function next(s){if(!s.pending)return s;return {...s,points:[0,0],server:null,pending:false,timeouts:[0,0],timeout:null,graphic:'score'};}
+function timeout(s,i,now=Date.now()){if(s.done||s.pending||s.timeout||![0,1].includes(i)||s.timeouts[i]>=s.config.timeoutLimit)return s;let n=structuredClone(s);n.timeouts[i]++;n.timeout={team:i,end:now+n.config.timeoutSeconds*1000};return n;}
+module.exports={defaults,initial,point,next,timeout};

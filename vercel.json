@@ -1,0 +1,1 @@
+{"version":2,"buildCommand":"mkdir -p dist && cp -r public/. dist/","outputDirectory":"dist","framework":null}

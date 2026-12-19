@@ -1,0 +1,14 @@
+{
+  "name": "volleyball-scoreboard",
+  "version": "1.3.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "@supabase/supabase-js": "^2.49.0"
+  }
+}

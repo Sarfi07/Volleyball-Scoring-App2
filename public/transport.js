@@ -1,0 +1,2 @@
+// Parser-blocking scripts preserve the existing UI initialization order.
+if(location.hostname==='localhost'||location.hostname==='127.0.0.1'||/^192\.168\.|^10\.|^172\.(1[6-9]|2\d|3[01])\./.test(location.hostname)){document.write('<script src="/socket.io/socket.io.js"><\/script>')}else{document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script><script src="/cloud.js"><\/script>')}
